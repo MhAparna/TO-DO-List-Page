@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Colorful To-Do List 🌈</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #ffd6e8, #d6f0ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .app {
+      background: white;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff4081;
+      margin-bottom: 5px;
+    }
+
+    .date {
+      text-align: center;
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4081;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    button:hover {
+      background: #e73370;
+    }
+
+    .task {
+      background: #f9f9f9;
+      border-left: 6px solid #ff4081;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .task.done {
+      opacity: 0.6;
+      text-decoration: line-through;
+    }
+
+    .task small {
+      color: #666;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .actions button {
+      width: 48%;
+      background: #ddd;
+      color: #333;
+      font-size: 0.9rem;
+    }
+
+    .actions button.done-btn {
+      background: #8bc34a;
+      color: white;
+    }
+
+    .actions button.delete-btn {
+      background: #f44336;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>My To-Do List 🌸</h1>
+    <div class="date" id="date"></div>
+
+    <input id="title" placeholder="Task title…" />
+    <textarea id="note" rows="3" placeholder="Notes / details…"></textarea>
+    <button onclick="addTask()">Add Task</button>
+
+    <div id="tasks"></div>
+  </div>
+
+  <script>
+    const dateEl = document.getElementById("date");
+    const tasksEl = document.getElementById("tasks");
+
+    const today = new Date();
+    dateEl.textContent = today.toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
+
+    function save() {
+      localStorage.setItem("myTasks", JSON.stringify(tasks));
+    }
+
+    function render() {
+      tasksEl.innerHTML = "";
+      tasks.forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = "task" + (t.done ? " done" : "");
+        div.innerHTML = `
+          <strong>${t.title}</strong><br>
+          <small>${t.note}</small>
+          <div class="actions">
+            <button class="done-btn" onclick="toggle(${i})">
+              ${t.done ? "Undo" : "Done"}
+            </button>
+            <button class="delete-btn" onclick="removeTask(${i})">
+              Delete
+            </button>
+          </div>
+        `;
+        tasksEl.appendChild(div);
+      });
+    }
+
+    function addTask() {
+      const title = document.getElementById("title").value.trim();
+      const note = document.getElementById("note").value.trim();
+      if (!title) return;
+
+      tasks.push({ title, note, done: false });
+      save();
+      render();
+
+      document.getElementById("title").value = "";
+      document.getElementById("note").value = "";
+    }
+
+    function toggle(i) {
+      tasks[i].done = !tasks[i].done;
+      save();
+      render();
+    }
+
+    function removeTask(i) {
+      tasks.splice(i, 1);
+      save();
+      render();
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
